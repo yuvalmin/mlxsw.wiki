@@ -13,6 +13,7 @@ further visibility can be achieved in order to debug ASIC-wide issues.
 2. [Resource](#resource)
     1. [Resource Parameters](#resource-parameters)
 3. [Dpipe Resource Interaction](#dpipe-resource-interaction)
+4. [Suggested Spectrum Resource Profiles](#suggested-spectrum-resource-profiles)
 
 Spectrum's Resources
 --------------------
@@ -172,3 +173,32 @@ pci/0000:03:00.0:
     type field_modify header ethernet field destination mac
     type field_modify header mlxsw_meta field erif_port mapping ifindex
 ```
+
+Suggested Spectrum Resource Profiles
+------------------------------------
+
+As the KVD can be re-partitioned using the devlink tool, here are several
+recommended sets of partition sizes that can be configured along-side with the
+number of networking features supported by each:
+
+| Profile  | Linear | Linear Singles | Linear Chunks | Linear Large Chunks | Hash Single | Hash Double |
+|:--------:|:------:|:--------------:|:-------------:|:-------------------:|:-----------:|:-----------:|
+| Default  | 98304  | 16384          | 49152         | 32768               | 87040       | 60416       |
+| Scale    | 64000  | 15616          | 32000         | 16384               | 128000      | 48000       |
+| IPv4 Max | 64000  | 15616          | 32000         | 16384               | 144000      | 32768       |
+
+|               | Default | Scale  | IPv4 Max |
+|:-------------:|:-------:|:------:|:--------:|
+| FDB           | 75K     | 105K   | 120K     |
+| Neighbor IPv4 | 78336   | 115200 | 129600   |
+| Neighbor IPv6 | 27187   | 21600  | 14745    |
+| Routes IPv4   | 73984   | 108800 | 133200   |
+
+The following features are independent of the KVD partitioning, but the numbers
+supported by the driver is set here for simplicity of reach:
+
+| Feature   | Amount |
+|:---------:|:------:|
+| ACL rules | 5631   |
+| MDB       | 6992   |
+
