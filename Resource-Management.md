@@ -77,7 +77,7 @@ pci/0000:03:00.0:
 * `size` - The size of the resource
 * `size_new` - The pending size. Reload is required for the change to happen
 * `size_valid` - For nested resources only. In case the children's sizes
-  exceed The size of the parent
+  exceed the size of the parent
 * `unit` - The units in which the size is represented
 * `occ` - Real time occupancy, represented in units. May not be
   available for all resources
