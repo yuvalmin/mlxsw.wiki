@@ -23,29 +23,37 @@ shared between different entries such as FDB, routes, neighbours and more.
 The KVD is divided into several regions which are the linear, hash single and
 hash double parts.
 
-                       +---------------+
-                       |  KVD  memory  |
-                       |               |
-                       |  Size: 240K   |
-                       +---------------+
-                      /        |        \
-                     /         |         \
-                    /          |          \
-                   /           |           \
-                  /            |            \
-       +--------------+ +--------------+  +--------------+
-       |    Linear    | | Hash single  |  | Hash double  |
-       |              | |              |  |              |
-       |   Size: 96K  | | Size: 85K    |  |  Size:59K    |
-       +--------------+ +--------------+  +--------------+
+                             +---------------+
+                             |  KVD  memory  |
+                             |               |
+                             |  Size: 240K   |
+                             +---------------+
+                            /        |        \
+                           /         |         \
+                          /          |          \
+                         /           |           \
+                        /            |            \
+             +--------------+ +--------------+  +--------------+
+             |    Linear    | | Hash single  |  | Hash double  |
+             |              | |              |  |              |
+             |   Size: 96K  | | Size: 85K    |  |  Size:59K    |
+             +--------------+ +--------------+  +--------------+
+            /        |       \
+           /         |        \
+      +--------+ +--------+ +--------+
+      | Single | | Chunks | | Large  |
+      |        | |        | | Chunks |
+      +--------+ +--------+ +--------+
 
 The next table presents the mapping between resources and hardware entry types:
 
-| Resource Name  | Entry Type                                                              |
-|:--------------:|:----------------------------------------------------------------------- |
-| Linear         | Nexthops (Adjacency entries)                                            |
-| Hash Single    | FDB, IPv4 routes, IPv4 neighbours, IPv6 routes with prefix length <= 64 |
-| Hash Double    | IPv6 routes with prefix length > 64, IPv6 neighbours                    |
+| Resource Name       | Entry Type                                                              |
+|:-------------------:|:----------------------------------------------------------------------- |
+| Linear-Single       | Nexthops (Adjacency entries)                                            |
+| Linear-Chunks       | Multiple nexthops for Multipath routes requiring up to 32 entries each  |
+| Linear-Large-Chunks | Multiple nexthops for Multipath routes requiring up to 512 entries each |
+| Hash Single         | FDB, IPv4 routes, IPv4 neighbours, IPv6 routes with prefix length <= 64 |
+| Hash Double         | IPv6 routes with prefix length > 64, IPv6 neighbours                    |
 
 Resource
 --------
@@ -60,6 +68,10 @@ pci/0000:03:00.0:
     name linear resource_path /kvd/linear size 98304 occ 0 unit entry size_min 0 size_max 147456 size_gran 128
     dpipe_tables:
       table_name mlxsw_adj
+    resources:
+      name singles resource_path /kvd/linear/singles size 16384 occ 0 unit entry size_min 0 size_max 147456 size_gran 1 dpipe_tables none
+      name chunks resource_path /kvd/linear/chunks size 49152 occ 0 unit entry size_min 0 size_max 147456 size_gran 32 dpipe_tables none
+      name large_chunks resource_path /kvd/linear/large_chunks size 32768 occ 0 unit entry size_min 0 size_max 147456 size_gran 512 dpipe_tables none
 
     name hash_double resource_path /kvd/hash_double size 60416 unit entry size_min 32768 size_max 180224 size_gran 128
     dpipe_tables:
